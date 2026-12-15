@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LedgerFlow — Accounts Receivable Demo</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#17253b;--line:#263750;--text:#edf4ff;--muted:#9aabc2;--gold:#e8bd62;--green:#4bd1a0;--red:#ff7e83;--blue:#78b7ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#09111e,#101d31);color:var(--text);font:15px/1.5 Inter,system-ui,Arial,sans-serif}
+.wrap{max-width:1180px;margin:auto;padding:28px 20px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border:1px solid #b68c3e;border-radius:13px;display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:20px}.brand h1{font-size:22px;margin:0;letter-spacing:.4px}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.badge{border:1px solid #6b5832;color:#f2d38e;background:#2a2418;border-radius:30px;padding:8px 13px;font-size:12px}
+.hero{padding:25px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(115deg,#172941,#142035 65%,#292319);margin-bottom:20px}.hero h2{font-size:clamp(22px,4vw,31px);margin:0 0 8px}.hero p{color:#b8c7db;max-width:760px;margin:0}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:18px 0}.metric,.card{background:rgba(18,29,48,.94);border:1px solid var(--line);border-radius:16px}.metric{padding:17px}.metric span{color:var(--muted);font-size:12px}.metric strong{display:block;font-size:25px;margin-top:6px}.metric small{color:var(--green)}
+.grid{display:grid;grid-template-columns:1.45fr .85fr;gap:16px}.card{padding:18px}.card h3{margin:0 0 14px;font-size:16px}.sub{color:var(--muted);font-size:12px;margin-top:-8px;margin-bottom:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--muted);font-weight:500;padding:10px 8px;border-bottom:1px solid var(--line)}td{padding:12px 8px;border-bottom:1px solid #202e43}tr:last-child td{border:0}.client{font-weight:650}.muted{color:var(--muted)}.amount{white-space:nowrap}.pill{display:inline-block;border-radius:20px;padding:4px 8px;font-size:11px}.overdue{background:#3a202b;color:#ff9ba0}.soon{background:#382f1d;color:#f0ce7e}.paid{background:#17362f;color:#77e0b8}
+button{border:0;border-radius:10px;padding:9px 12px;font-weight:650;cursor:pointer;background:var(--gold);color:#172033}button.secondary{background:#263852;color:#e2edff;border:1px solid #3a506c}button:disabled{opacity:.55;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.rightstack{display:grid;gap:16px;align-content:start}.priority{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.priority:last-child{border:0}.priority b{display:block;font-size:13px}.priority small{color:var(--muted)}
+.emailbox{background:#0b1525;border:1px solid #2a3c55;border-radius:12px;padding:14px;white-space:pre-wrap;font-size:13px;color:#dce8f8;min-height:150px}
+.notice{font-size:12px;color:#f2d38e;background:#2a2418;border:1px solid #65512d;padding:12px;border-radius:12px;margin-top:14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#17362f;color:#baf3dc;border:1px solid #367c68;padding:11px 16px;border-radius:12px;box-shadow:0 8px 30px #0008;z-index:99;display:none;max-width:90vw;text-align:center} .highlight{outline:2px solid var(--gold);outline-offset:3px} footer{color:var(--muted);font-size:11px;text-align:center;margin-top:22px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.wrap{padding:18px 12px}.metrics{gap:8px}.metric{padding:12px}.metric strong{font-size:21px}table{font-size:12px}th,td{padding:9px 5px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="brand"><div class="logo">LF</div><div><h1>LedgerFlow</h1><p>Accounts Receivable Automation · Concept Demo</p></div></div><div class="badge">● DEMO MODE · SAMPLE DATA</div></header>
+<section class="hero"><h2>Know who to follow up with — and what to say.</h2><p>LedgerFlow organizes outstanding invoices, highlights the accounts that need attention first, and prepares professional reminder emails for staff review.</p></section>
+<section class="metrics">
+<div class="metric"><span>Outstanding balance</span><strong id="total">$18,450</strong><small>Across sample accounts</small></div>
+<div class="metric"><span>Overdue invoices</span><strong id="overdueCount">4</strong><small>Require follow-up</small></div>
+<div class="metric"><span>Highest priority</span><strong>$6,200</strong><small>Northstar Design</small></div>
+<div class="metric"><span>Drafts prepared</span><strong id="draftCount">3</strong><small>Awaiting staff approval</small></div>
+</section>
+<section class="grid">
+<div class="card"><h3>Invoice overview</h3><p class="sub">Select an account to generate a tailored reminder draft.</p>
+<div style="overflow-x:auto"><table><thead><tr><th>Customer</th><th>Invoice</th><th>Due date</th><th>Balance</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="actions"><button class="secondary" onclick="sortPriority()">Prioritize accounts</button><button class="secondary" onclick="resetData()">Reset demo</button></div></div>
+<aside class="rightstack">
+<div class="card"><h3>Follow-up priorities</h3><p class="sub">Suggested order based on amount and days overdue.</p><div id="priorities"></div></div>
+<div class="card"><h3>Reminder draft</h3><p class="sub" id="draftHint">Choose an invoice from the table.</p><div class="emailbox" id="email">Your reminder email will appear here.</div><div class="actions"><button onclick="copyDraft()">Copy email</button><button class="secondary" onclick="approve()">Mark approved</button></div><div id="approval" class="notice" style="display:none">Approved in this demo. No email has been sent.</div></div>
+</aside></section>
+<div class="notice">Important: This is a clickable prototype using fictional sample data. It is not connected to QuickBooks, Gmail, bank accounts, or any live customer records. Copying and approval are simulated; no messages are sent.</div>
+<footer>LedgerFlow by BODAQI · Prototype for customer discovery · Not for production use</footer>
+</main><div id="toast" role="status" aria-live="polite"></div>
+<script>
+const seed=[
+{name:"Northstar Design",email:"ap@northstardesign.example",invoice:"INV-1048",due:"2026-11-20",amount:6200,status:"Overdue",days:24,owner:"Maya"},
+{name:"Harbor & Pine",email:"finance@harborpine.example",invoice:"INV-1051",due:"2026-12-02",amount:4850,status:"Overdue",days:12,owner:"Alex"},
+{name:"Juniper Health",email:"billing@juniperhealth.example",invoice:"INV-1056",due:"2026-12-08",amount:3900,status:"Overdue",days:6,owner:"Maya"},
+{name:"Cedar Works",email:"accounts@cedarworks.example",invoice:"INV-1060",due:"2026-12-12",amount:3500,status:"Due soon",days:2,owner:"Jordan"}
+];let data=[...seed],selected=0,draftN=3;
+const money=n=>"$"+n.toLocaleString("en-US");
+let toastTimer;
+function showToast(message){
+ const el=document.getElementById("toast"); el.textContent=message; el.style.display="block";
+ clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.style.display="none",2800);
+}
+function render(){
+ document.getElementById("rows").innerHTML=data.map((x,i)=>`<tr><td><span class="client">${x.name}</span><br><span class="muted">${x.owner}</span></td><td>${x.invoice}</td><td>${x.due}</td><td class="amount">${money(x.amount)}</td><td><span class="pill ${x.status==="Overdue"?"overdue":"soon"}">${x.status}</span></td><td><button class="secondary" type="button" onclick="selectInvoice(${i})">Draft</button></td></tr>`).join("");
+ document.getElementById("total").textContent=money(data.reduce((s,x)=>s+x.amount,0));
+ document.getElementById("overdueCount").textContent=data.filter(x=>x.status==="Overdue").length;
+ document.getElementById("draftCount").textContent=draftN; renderPriorities();
+}
+function renderPriorities(){
+ let sorted=[...data].sort((a,b)=>(b.amount*b.days)-(a.amount*a.days));
+ document.getElementById("priorities").innerHTML=sorted.map((x,i)=>`<div class="priority"><div><b>${i+1}. ${x.name}</b><small>${x.days} days ${x.status==="Overdue"?"past due":"until/after due date"} · ${x.invoice}</small></div><b>${money(x.amount)}</b></div>`).join("");
+}
+function selectInvoice(i){
+ selected=i; let x=data[i];
+ document.getElementById("draftHint").textContent=`Draft for ${x.name} · ${x.invoice}`;
+ document.getElementById("email").textContent=`To: ${x.email}\nSubject: Friendly reminder — ${x.invoice}\n\nHello ${x.name} team,\n\nI hope you are doing well. Our records show that invoice ${x.invoice} for ${money(x.amount)} was due on ${x.due}. Could you please let us know when we can expect payment, or whether you need a copy of the invoice?\n\nThank you for your attention. Please let us know if we can help with anything.\n\nBest regards,\nAccounts Receivable Team`;
+ document.getElementById("approval").style.display="none";
+ const panel=document.getElementById("email").closest(".card"); panel.classList.add("highlight");
+ setTimeout(()=>panel.classList.remove("highlight"),1500);
+ panel.scrollIntoView({behavior:"smooth",block:"center"});
+ showToast(`Reminder draft prepared for ${x.name}.`);
+}
+function sortPriority(){
+ data.sort((a,b)=>(b.amount*b.days)-(a.amount*a.days)); render();
+ const panel=document.getElementById("priorities").closest(".card");
+ panel.classList.add("highlight"); setTimeout(()=>panel.classList.remove("highlight"),1500);
+ panel.scrollIntoView({behavior:"smooth",block:"center"});
+ showToast("Accounts sorted by balance × days overdue.");
+}
+async function copyDraft(){
+ const t=document.getElementById("email").textContent;
+ if(!t || t==="Your reminder email will appear here."){showToast("Choose an invoice first.");return;}
+ try{
+  if(navigator.clipboard && window.isSecureContext){await navigator.clipboard.writeText(t);}
+  else {const area=document.createElement("textarea");area.value=t;area.style.position="fixed";area.style.opacity="0";document.body.appendChild(area);area.select();document.execCommand("copy");area.remove();}
+  showToast("Email draft copied. No email was sent.");
+ }catch(e){showToast("Copy was blocked by the browser. Select the draft text and copy it manually.");}
+}
+function approve(){
+ const t=document.getElementById("email").textContent;
+ if(!t || t==="Your reminder email will appear here."){showToast("Choose an invoice first.");return;}
+ document.getElementById("approval").style.display="block";
+ showToast("Marked as approved in this demo. No email was sent.");
+}
+function resetData(){
+ data=[...seed]; draftN=3; render();
+ document.getElementById("email").textContent="Your reminder email will appear here.";
+ document.getElementById("draftHint").textContent="Choose an invoice from the table.";
+ document.getElementById("approval").style.display="none";
+ showToast("Demo data has been reset.");
+}
+render();selectInvoice(0);
+</script></body></html>
